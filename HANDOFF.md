@@ -1,8 +1,10 @@
 # HANDOFF — Quant App
 
-**Cập nhật**: 2026-11-05 · **Repo**: https://github.com/congapro60-dev/quant-app · **Branch chuẩn**: `master` · **Production**: https://quant-app-nnqcr8uwb6mjyonxod8nzu.streamlit.app
+**Cập nhật**: 2026-11-27 · **Repo**: https://github.com/congapro60-dev/quant-app · **Branch chuẩn**: `master` · **Production**: https://quant-app-nnqcr8uwb6mjyonxod8nzu.streamlit.app
 
 Luật làm việc trong repo: `AGENTS.md` (Reboot phải xin phép, deployed khác verified, nội dung pháp lý phải có nguồn).
+
+**Sự cố 27/11/2026 (bản khôi phục đã deploy, chờ kiểm trên UI):** Streamlit Cloud báo "Error installing requirements". Nguyên nhân: vnstock 4.x và vnstock_ezchart ngừng xác thực từ 10/11/2026 (thông báo của vnstocks.com); PyPI cách ly gói vnstock. Không phải lỗi code. Bản khôi phục bỏ vnstock khỏi requirements, giữ numpy<2.3 và pandas<3 như trước; `data_loader.py` báo lỗi nguồn khi không có `Quote`. Trang chạy được nhưng chưa có dữ liệu thị trường trực tiếp (xem mục 2).
 
 ## 1. Trạng thái hiện tại
 
@@ -27,6 +29,8 @@ App Streamlit dạy tài chính cho học sinh THPT và sinh viên; đích của
 - **Nhận xét EViews** (05/11, cùng commit đưa lên master): `eviews_commentary.py` diễn giải LS, LS(H) và ADF theo năm bước: dữ liệu có dừng không, mô hình có đáng tin không (chẩn đoán), giải thích được bao nhiêu (R², F, sai số), hệ số nói gì (β, C), rồi kết luận. Hồi quy có dấu hiệu giả mạo thì không ra quyết định từ β, C, R². Bảng từ khóa cho người mới nằm trong thanh mở rộng. Test: `tests/test_eviews_commentary.py` và `test_eviews_typed_command_shows_commentary_in_the_app` trong `tests/test_app_smoke.py`.
 
 ## 2. Đang dở / đừng đụng
+
+- **vnstock thế hệ 6 chưa làm (chặn dữ liệu trực tiếp).** Cần khoá Open API của một nguồn: SSI (developers.ssi.com.vn), DNSE (developers.dnse.com.vn), FHSC (developers.fhsc.com.vn), TCBS (developers.tcbs.com.vn). Khi có khoá: cài `vnstock>=6.0.0,<7` và `vnstock-oapi` từ `--extra-index-url https://vnstocks.com/api/packages`; đổi `Quote(...).history` (quanh dòng 690) và `Quote(...).intraday` (quanh dòng 1265) trong `data_loader.py` sang API thế hệ 6. Lưu ý: thứ tự dòng đảo chiều, cột `time` có múi giờ, `volume` đổi sang `Int64`. Khoá đặt trong Secrets của Streamlit Cloud, không đưa vào repo.
 
 - **Nhận xét EViews chưa kiểm trên production.** Bản mới chạy khi app được đánh thức (nếu đang ngủ) hoặc sau Reboot (cần duyệt riêng). Sau đó kiểm UI bằng lệnh gõ tay `LS(H) R_VIC C R_VNINDEX`.
 - **Đã đưa lên master 05/11** (commit 7a3696b). Production đã chạy code mới, kiểm UI ngày 05/11, không Reboot. Các thay đổi chưa commit khác trong repo (`learning_ui.py`, `stats_classroom.py`, hai file test của chúng, `docs/`, `tools/`, `outputs/`) không thuộc nhóm này, chưa commit và chưa đưa lên.

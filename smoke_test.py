@@ -1,8 +1,13 @@
 import pandas as pd
 import numpy as np
-from data_loader import fetch_data, calculate_returns
+import pytest
+from data_loader import Quote, fetch_data, calculate_returns
 from analytics import run_sim
 
+@pytest.mark.skipif(
+    Quote is None,
+    reason="Cần dữ liệu thị trường trực tiếp (vnstock thế hệ 6 và khoá Open API); bản khôi phục không có.",
+)
 def test_data_pipeline():
     print("--- Test: vnstock Data Fetching ---")
     tickers = ["FPT", "VNINDEX"]

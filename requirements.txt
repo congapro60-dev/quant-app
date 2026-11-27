@@ -1,12 +1,10 @@
 streamlit==1.60.0
-pandas>=2.3.3,<3.1
-numpy>=2.2.6,<3
+# Keep NumPy/pandas ranges as they were while vnstock_ezchart 1.0.2 capped them (numpy < 2.3, pandas < 3).
+pandas>=2.3.3,<3
+numpy>=2.2.6,<2.3
 statsmodels==0.14.6
-# Vnstock packages were quarantined from PyPI; use the official package index.
---extra-index-url https://vnstocks.com/api/simple
-# Keep this pair together: vnstock 4.0.9 requires vnstock_ezchart >=1.0.2.
-vnstock==4.0.9
-vnstock_ezchart==1.0.2
+# vnstock 4.x and vnstock_ezchart stopped authenticating on 2026-11-10. Generation 6 needs an Open API key;
+# read HANDOFF.md before re-adding them.
 plotly==6.9.0
 scipy>=1.17.1,<2
 openpyxl==3.1.5
@@ -17,9 +15,8 @@ anthropic==0.120.2
 streamlit-autorefresh==1.0.1
 # Deploy on CPython 3.12 only. Streamlit Cloud freezes the Python version at
 # deploy time, so changing it later means delete + redeploy (see HANDOFF.md).
-# vnstock_ezchart 1.0.2 caps NumPy below 2.3 and no NumPy 2.2.x release ships a
-# CPython 3.14 wheel. On 3.14 pip therefore builds NumPy from source, the build
-# never finishes inside the Cloud window, and the app stays stuck on
-# "Hmm... looks like it's taking longer than normal".
+# No NumPy 2.2.x release ships a CPython 3.14 wheel. On 3.14 pip therefore
+# builds NumPy from source, the build never finishes inside the Cloud window,
+# and the app stays stuck on "Hmm... looks like it's taking longer than normal".
 # Wheel-only NumPy turns that silent hang into an immediate, readable error.
 --only-binary=numpy

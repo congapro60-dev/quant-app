@@ -55,7 +55,17 @@ def _disable_vnstock_import_side_effects() -> None:
 
 
 _disable_vnstock_import_side_effects()
-from vnstock.api.quote import Quote
+try:
+    from vnstock.api.quote import Quote
+except ImportError:
+    # vnstock 4.x ngừng xác thực từ 10/11/2026; thế hệ 6 cần khoá Open API.
+    # Khi không import được, Quote là None và mọi lời gọi báo lỗi nguồn rõ ràng.
+    Quote = None
+
+VNSTOCK_UNAVAILABLE_MESSAGE = (
+    "Thư viện vnstock 4.x đã ngừng xác thực từ 10/11/2026. Tạm thời không có "
+    "dữ liệu thị trường trực tiếp; cần vnstock thế hệ 6 và khoá Open API của nguồn dữ liệu."
+)
 
 
 MAX_TICKERS = 20
@@ -682,6 +692,8 @@ def _fetch_data_result_from_source(
     provider_success_count = 0
     for ticker in requested:
         try:
+            if Quote is None:
+                raise RuntimeError(VNSTOCK_UNAVAILABLE_MESSAGE)
             raw = Quote(symbol=ticker, source=source_name).history(
                 start=start.date().isoformat(), end=end.date().isoformat()
             )
@@ -1256,6 +1268,8 @@ def fetch_intraday(ticker, *, page_size=500, source=None, fallback_sources=None)
             )
             continue
         try:
+            if Quote is None:
+                raise RuntimeError(VNSTOCK_UNAVAILABLE_MESSAGE)
             raw = Quote(symbol=symbol, source=source_name).intraday(page_size=size)
         except Exception as exc:
             reason = _unwrap_provider_reason(exc)
