@@ -1,10 +1,10 @@
 # HANDOFF — Quant App
 
-**Cập nhật**: 2026-11-27 · **Repo**: https://github.com/congapro60-dev/quant-app · **Branch chuẩn**: `master` · **Production**: https://quant-app-nnqcr8uwb6mjyonxod8nzu.streamlit.app
+**Cập nhật**: 2026-11-28 · **Repo**: https://github.com/congapro60-dev/quant-app · **Branch chuẩn**: `master` · **Production**: https://quant-app-nnqcr8uwb6mjyonxod8nzu.streamlit.app
 
 Luật làm việc trong repo: `AGENTS.md` (Reboot phải xin phép, deployed khác verified, nội dung pháp lý phải có nguồn).
 
-**Sự cố 27/11/2026 (bản khôi phục đã deploy, chờ kiểm trên UI):** Streamlit Cloud báo "Error installing requirements". Nguyên nhân: vnstock 4.x và vnstock_ezchart ngừng xác thực từ 10/11/2026 (thông báo của vnstocks.com); PyPI cách ly gói vnstock. Không phải lỗi code. Bản khôi phục bỏ vnstock khỏi requirements, giữ numpy<2.3 và pandas<3 như trước; `data_loader.py` báo lỗi nguồn khi không có `Quote`. Trang chạy được nhưng chưa có dữ liệu thị trường trực tiếp (xem mục 2).
+**Sự cố 27/11/2026 (đã khôi phục, commit 191b921, deploy 07:13 UTC):** Streamlit Cloud báo "Error installing requirements" vì vnstock 4.x và vnstock_ezchart ngừng xác thực từ 10/11/2026 (thông báo của vnstocks.com) và PyPI cách ly gói vnstock. Không phải lỗi code. Bản khôi phục bỏ vnstock khỏi requirements, giữ numpy<2.3 và pandas<3 như trước; `data_loader.py` báo lỗi nguồn khi không có `Quote`. Đã kiểm: cài đúng 68 gói không có vnstock; ngày 28/11 đánh thức app và giao diện chính chạy; pytest 1054 đạt, 5 bỏ qua. Lúc deploy có một lỗi ASGI phía máy chủ một lần, chưa xác định nguyên nhân; theo dõi thêm. Chưa có dữ liệu thị trường trực tiếp đến khi có khoá Open API thế hệ 6 (xem mục 2). Ứng dụng ngủ khi vắng người: bấm "Yes, get this app back up" để đánh thức.
 
 ## 1. Trạng thái hiện tại
 
