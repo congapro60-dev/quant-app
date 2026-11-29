@@ -1,6 +1,6 @@
 # HANDOFF — Quant App
 
-**Cập nhật**: 2026-11-28 · **Repo**: https://github.com/congapro60-dev/quant-app · **Branch chuẩn**: `master` · **Production**: https://quant-app-nnqcr8uwb6mjyonxod8nzu.streamlit.app
+**Cập nhật**: 2026-11-29 · **Repo**: https://github.com/congapro60-dev/quant-app · **Branch chuẩn**: `master` · **Production**: https://quant-app-nnqcr8uwb6mjyonxod8nzu.streamlit.app
 
 Luật làm việc trong repo: `AGENTS.md` (Reboot phải xin phép, deployed khác verified, nội dung pháp lý phải có nguồn).
 
@@ -30,6 +30,9 @@ App Streamlit dạy tài chính cho học sinh THPT và sinh viên; đích của
 
 ## 2. Đang dở / đừng đụng
 
+- **Phân tích từ tệp (29/11):** khi chưa có nguồn trực tuyến, thẻ Lịch sử giá nhận CSV/Excel (`price_file.py`, test `tests/test_price_file.py`) và chạy cùng đường phân tích SIM/Markowitz. Pytest 1067 đạt, 5 bỏ qua; đã bấm thử local. Câu chữ mới trong `data_status_ui.py` chỉ hiện sau khi tiến trình Cloud nạp lại module.
+- **Việc dở Toán 11 / học liệu:** đã sao vào nhánh local `wip/toan11-va-hoc-lieu-20261129` (chưa push, chưa QA); bản trong thư mục làm việc giữ nguyên.
+- **Nguồn FHSC:** đã soạn thư xin phép, chủ app tự gửi; chờ trả lời bằng văn bản trước khi làm thế hệ 6 cho app công khai.
 - **vnstock thế hệ 6 chưa làm (chặn dữ liệu trực tiếp).** Cần khoá Open API của một nguồn: SSI (developers.ssi.com.vn), DNSE (developers.dnse.com.vn), FHSC (developers.fhsc.com.vn), TCBS (developers.tcbs.com.vn). Khi có khoá: cài `vnstock>=6.0.0,<7` và `vnstock-oapi` từ `--extra-index-url https://vnstocks.com/api/packages`; đổi `Quote(...).history` (quanh dòng 690) và `Quote(...).intraday` (quanh dòng 1265) trong `data_loader.py` sang API thế hệ 6. Lưu ý: thứ tự dòng đảo chiều, cột `time` có múi giờ, `volume` đổi sang `Int64`. Khoá đặt trong Secrets của Streamlit Cloud, không đưa vào repo.
 
 - **Nhận xét EViews chưa kiểm trên production.** Bản mới chạy khi app được đánh thức (nếu đang ngủ) hoặc sau Reboot (cần duyệt riêng). Sau đó kiểm UI bằng lệnh gõ tay `LS(H) R_VIC C R_VNINDEX`.
