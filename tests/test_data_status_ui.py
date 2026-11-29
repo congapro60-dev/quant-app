@@ -69,8 +69,8 @@ def test_learner_message_has_no_technical_jargon():
 
 def test_researcher_gets_the_actual_cause_and_a_way_out():
     msg = ds.message_for(ds.KIND_PROVIDER, is_learner=False)
-    assert "ngoài Việt Nam" in msg
-    assert "Việt Nam" in msg
+    assert "10/11/2026" in msg
+    assert "Phân tích từ tệp của bạn" in msg
 
 
 def test_input_error_message_is_same_for_both_readers():

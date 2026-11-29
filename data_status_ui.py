@@ -80,13 +80,14 @@ def message_for(kind: str, *, is_learner: bool) -> str:
             return (
                 "**Chưa lấy được giá thị trường lúc này.** Không sao — toàn bộ "
                 "phần **Lộ trình học** vẫn dùng được bình thường, vì bài học "
-                "không cần dữ liệu trực tuyến. Hãy bắt đầu từ đó."
+                "không cần dữ liệu trực tuyến. Hãy bắt đầu từ đó. Muốn thử phân tích, "
+            "em nạp bộ dữ liệu minh họa hoặc tệp bảng giá của mình."
             )
         return (
-            "**Nguồn dữ liệu đang không phản hồi.** Thường gặp khi ứng dụng chạy "
-            "trên máy chủ đặt ngoài Việt Nam: các nguồn chặn dải địa chỉ trung "
-            "tâm dữ liệu. Chạy ứng dụng từ máy có địa chỉ mạng tại Việt Nam thì "
-            "dữ liệu về bình thường."
+            "**Chưa lấy được giá từ nguồn trực tuyến.** Thư viện dữ liệu cũ đã "
+            "ngừng từ 10/11/2026 và app chưa có khoá của nguồn mới. Hãy mở "
+            "**Phân tích từ tệp của bạn** ngay dưới ô nhập mã, hoặc nạp bộ dữ liệu "
+            "minh họa."
         )
 
     return ""

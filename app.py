@@ -33,6 +33,7 @@ from safe_ai_tools import (
 import data_cleaner as dc
 from investment_ui import render_backtest, render_investment_desk, render_paper_portfolio
 import data_status_ui as dstatus
+import price_file
 import learning_modes as lmode
 import progress_store
 import stats_tools
@@ -407,6 +408,7 @@ with history_tab:
         submitted = st.form_submit_button("Phân tích", width="stretch", type="primary")
     st.caption("Giá cổ phiếu tính bằng nghìn VND/cổ phiếu. Chỉ số thị trường tính bằng điểm.")
     _data_status_slot = st.container()
+    _file_prices = price_file.render_file_source()
 
 # ==================== XỬ LÝ KHI BẤM PHÂN TÍCH ====================
 def _clear_market_state(error_message=""):
@@ -550,6 +552,27 @@ if submitted:
         )
     if submitted_ok:
         st.session_state['last_query_uses_today'] = submitted_uses_today
+
+# Phân tích từ tệp người dùng tải lên (không cần nguồn giá trực tuyến)
+if _file_prices is not None:
+    st.session_state['last_query_uses_today'] = False
+    st.session_state['backtest_result'] = None
+    st.session_state['trade_plans'] = {}
+    st.session_state['advice_cache'] = {}
+    _file_market = _file_prices.columns[-1]
+    with _data_status_slot:
+        if run_analysis(
+            list(_file_prices.columns[:-1]), _file_market,
+            _file_prices.index.min().strftime("%Y-%m-%d"),
+            _file_prices.index.max().strftime("%Y-%m-%d"),
+            show_msgs=False, prices_override=_file_prices,
+        ):
+            st.success(f"Đã phân tích {len(_file_prices)} phiên từ tệp của bạn.")
+        else:
+            st.warning(st.session_state.data_error)
+            st.session_state.data_error = ""
+    # Tệp không có gì để tải lại; tự làm mới sẽ gọi nguồn trực tuyến và xóa kết quả.
+    st.session_state['last_query'] = None
 
 # Chế độ real-time: tự làm mới định kỳ và tính lại
 st.session_state['_live_flag'] = bool(live_mode)
