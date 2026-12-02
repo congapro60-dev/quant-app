@@ -34,6 +34,10 @@ import data_cleaner as dc
 from investment_ui import render_backtest, render_investment_desk, render_paper_portfolio
 import data_status_ui as dstatus
 import price_file
+import data_loader
+
+# Chưa có thư viện nguồn giá: các chức năng cần giá trực tuyến đang tạm tắt.
+_LIVE_PRICES_OFF = getattr(data_loader, "Quote", None) is None
 import learning_modes as lmode
 import progress_store
 import stats_tools
@@ -106,7 +110,7 @@ with st.sidebar.expander("Thuật ngữ Việt – Anh"):
 for k, v in {
     'prices_df': pd.DataFrame(), 'opt_res': {}, 'sim_results_list': [],
     'returns_df': pd.DataFrame(), 'market_ticker': "", 'valid_assets': [],
-    'tickers_val': "FPT, HPG, CTG, DPM", 'eviews_data': pd.DataFrame(),
+    'tickers_val': "FPT, HPG, CTG, DPM", 'eviews_data': pd.DataFrame(), 'file_prices_table': pd.DataFrame(),
     'last_query': None, 'last_update': None, 'ai_ok': None, 'ai_err': '',
     'ai_connection_signature': None, 'advice_cache': {},
     'data_status': 'idle', 'data_error': '', 'data_last_date': None,
@@ -398,6 +402,13 @@ with history_tab:
         if col.button(label, width="stretch"):
             st.session_state.tickers_val = symbols
             st.rerun()
+    _file_prices = None
+    if _LIVE_PRICES_OFF:
+        _file_prices = price_file.render_file_source()
+        st.info(
+            "**Phân tích theo mã đang tạm tắt** vì chưa có nguồn giá trực tuyến. "
+            "Hãy dùng tệp ở khung phía trên, hoặc nạp bộ dữ liệu minh họa ở cuối thẻ."
+        )
     with st.form("input_form"):
         tickers_input = st.text_input("Mã cổ phiếu (cách nhau bằng dấu phẩy):", key="tickers_val")
         left, right, last = st.columns(3)
@@ -408,7 +419,8 @@ with history_tab:
         submitted = st.form_submit_button("Phân tích", width="stretch", type="primary")
     st.caption("Giá cổ phiếu tính bằng nghìn VND/cổ phiếu. Chỉ số thị trường tính bằng điểm.")
     _data_status_slot = st.container()
-    _file_prices = price_file.render_file_source()
+    if not _LIVE_PRICES_OFF:
+        _file_prices = price_file.render_file_source()
 
 # ==================== XỬ LÝ KHI BẤM PHÂN TÍCH ====================
 def _clear_market_state(error_message=""):
@@ -567,6 +579,7 @@ if _file_prices is not None:
             _file_prices.index.max().strftime("%Y-%m-%d"),
             show_msgs=False, prices_override=_file_prices,
         ):
+            st.session_state['file_prices_table'] = _file_prices.reset_index(names="Ngày")
             st.success(f"Đã phân tích {len(_file_prices)} phiên từ tệp của bạn.")
         else:
             st.warning(st.session_state.data_error)
@@ -935,6 +948,8 @@ if intraday_tab is not None:
     with intraday_tab:
         render_guide(lmode.FEATURE_INTRADAY)
         st.header("Giá khớp lệnh trong phiên")
+        if _LIVE_PRICES_OFF:
+            st.info("**Giá trong phiên đang tạm tắt** vì chưa có nguồn giá trực tuyến.")
         st.warning(
             "⚠️ **Đây là dữ liệu khớp lệnh có độ trễ, không phải bảng giá tức thời.** "
             "Độ trễ thay đổi theo nhà cung cấp (provider) và đường truyền; ứng dụng chỉ hiển thị dữ liệu "
@@ -1369,6 +1384,12 @@ if tab4 is not None:
         with col_ev1:
             st.markdown("#### 📂 Tệp làm việc (Workfile)")
             uploaded_file = st.file_uploader("Tải tệp dữ liệu dạng bảng (CSV/Excel)", type=["csv", "xlsx", "xls"])
+
+            _history_file = st.session_state.get('file_prices_table')
+            if _history_file is not None and not _history_file.empty:
+                if st.button("Dùng tệp đã tải ở Lịch sử giá", width="stretch", key="eviews_use_history_file"):
+                    st.session_state.eviews_data = _history_file.copy()
+                st.caption("Giá cổ phiếu ở bảng này tính bằng nghìn đồng. Bấm nút sẽ thay bảng đang làm việc.")
 
             if uploaded_file is not None:
                 raw_bytes = uploaded_file.getvalue()

@@ -189,6 +189,7 @@ PRESERVED_SESSION_KEYS: tuple[str, ...] = (
     "trade_plans",
     "backtest_result",
     "eviews_data",
+    "file_prices_table",
     "intraday_result",
     "last_query",
     "last_update",

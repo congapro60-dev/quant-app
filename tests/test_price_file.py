@@ -101,3 +101,29 @@ def test_app_analyses_prices_from_a_file(monkeypatch):
     assert app.session_state["valid_assets"] == ["CTG", "FPT"]
     assert "a.csv" in app.session_state["data_source"]
     assert app.session_state["last_query"] is None
+
+
+def test_history_file_can_be_reused_in_eviews(monkeypatch):
+    chosen = price_file.select_prices(make_sample_prices(), ["CTG", "FPT"], "VNINDEX",
+                                      divide_assets_by_1000=False, file_name="a.csv")
+    monkeypatch.setattr(price_file, "render_file_source", lambda: chosen)
+    app = AppTest.from_file(APP, default_timeout=180).run()
+    stored = app.session_state["file_prices_table"]
+    assert list(stored.columns) == ["Ngày", "CTG", "FPT", "VNINDEX"]
+    assert app.session_state["eviews_data"].empty  # không tự ghi đè bảng EViews
+
+
+def test_eviews_button_loads_the_history_file_on_click():
+    import learning_modes as lmode
+
+    table = make_sample_prices().reset_index(names="Ngày")
+    app = AppTest.from_file(APP, default_timeout=180)
+    app.session_state[lmode.MODE_KEY] = lmode.MODE_UNIVERSITY
+    app.session_state[lmode.LEARNER_PROFILE_KEY] = {
+        "grade_level": "sinh_vien", "knowledge_level": "co_ban", "goals": []}
+    app.session_state["file_prices_table"] = table
+    app.run()
+    app.button(key="eviews_use_history_file").click().run()
+    assert not app.exception
+    assert list(app.session_state["eviews_data"].columns) == list(table.columns)
+    assert len(app.session_state["eviews_data"]) == len(table)
