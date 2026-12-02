@@ -1,6 +1,6 @@
 # HANDOFF — Quant App
 
-**Cập nhật**: 2026-11-29 · **Repo**: https://github.com/congapro60-dev/quant-app · **Branch chuẩn**: `master` · **Production**: https://quant-app-nnqcr8uwb6mjyonxod8nzu.streamlit.app
+**Cập nhật**: 2026-12-02 · **Repo**: https://github.com/congapro60-dev/quant-app · **Branch chuẩn**: `master` · **Production**: https://quant-app-nnqcr8uwb6mjyonxod8nzu.streamlit.app
 
 Luật làm việc trong repo: `AGENTS.md` (Reboot phải xin phép, deployed khác verified, nội dung pháp lý phải có nguồn).
 
@@ -30,6 +30,7 @@ App Streamlit dạy tài chính cho học sinh THPT và sinh viên; đích của
 
 ## 2. Đang dở / đừng đụng
 
+- **02/12:** khung tải tệp lên đầu thẻ Lịch sử giá, ghi rõ phân tích theo mã và giá trong phiên đang tạm tắt, thẻ EViews có nút dùng lại tệp đã tải. Test đầy đủ 1068 đạt, 5 bỏ qua, thêm 1 test nút EViews (tệp test_price_file 15 đạt). Thư xin phép FHSC đã gửi 02/12 từ Gmail cá nhân của chủ app, chờ trả lời.
 - **Phân tích từ tệp (29/11):** khi chưa có nguồn trực tuyến, thẻ Lịch sử giá nhận CSV/Excel (`price_file.py`, test `tests/test_price_file.py`) và chạy cùng đường phân tích SIM/Markowitz. Pytest 1067 đạt, 5 bỏ qua; đã bấm thử local. **verified production 29/11** sau khi push `0703186`, không Reboot: tải tệp thử 150 phiên, phân tích ra bảng và biểu đồ, không có exception. Câu chữ mới trong `data_status_ui.py` chỉ hiện sau khi tiến trình Cloud nạp lại module.
 - **Việc dở Toán 11 / học liệu:** đã sao vào nhánh local `wip/toan11-va-hoc-lieu-20261129` (chưa push, chưa QA); bản trong thư mục làm việc giữ nguyên.
 - **Nguồn FHSC:** đã soạn thư xin phép, chủ app tự gửi; chờ trả lời bằng văn bản trước khi làm thế hệ 6 cho app công khai.
