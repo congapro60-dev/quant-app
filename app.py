@@ -40,6 +40,7 @@ import data_loader
 _LIVE_PRICES_OFF = getattr(data_loader, "Quote", None) is None
 import learning_modes as lmode
 import progress_store
+import race_store
 import stats_tools
 import stats_classroom
 from theme_ui import apply_theme
@@ -127,6 +128,7 @@ for k, v in {
 # Khôi phục điểm bài từ trình duyệt của học sinh (một lần mỗi phiên). Phần ghi
 # xuống chạy ở cuối tập lệnh, sau khi mọi khu vực đã render xong.
 progress_store.restore_progress(st.session_state)
+race_store.restore(st.session_state)
 
 # ==================== SIDEBAR ====================
 with st.sidebar:
@@ -1830,3 +1832,4 @@ if tab5 is not None:
 # Đặt sau cùng để hồ sơ ghi xuống luôn là phiên bản mới nhất của lần chạy này.
 # Component ẩn 0 px; trình duyệt chỉ ghi đè khi nội dung thực sự thay đổi.
 progress_store.persist_progress(st.session_state)
+race_store.persist(st.session_state)

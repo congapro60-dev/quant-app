@@ -15,10 +15,24 @@ def test_overview_has_class_race_card_and_does_not_open_by_default():
 
 def test_class_race_workspace_has_plan_and_vietstock_link():
     at = AppTest.from_string(
-        "import streamlit as st; st.session_state['race_open']=True; "
+        "import streamlit as st; st.session_state['race_open']=True; st.session_state['race_enabled']=True; "
+        "st.session_state['self_profile']={'kind':'student'}; "
+        "from firebase_classroom import ClassroomSession; st.session_state['self_session']=ClassroomSession('uid-student','it','rt',9e9); "
         "from workspace_ui import render_overview; render_overview()",
         default_timeout=30,
     ).run()
     assert not at.exception
     assert any(b.label == "Lập kế hoạch trước giao dịch" for b in at.button)
     assert any("dautruong.vietstock.vn" in (link.url or "") for link in at.get("link_button"))
+
+
+def test_class_race_rejects_profile_without_authenticated_session():
+    at = AppTest.from_string(
+        "import streamlit as st; st.session_state['race_enabled']=True; "
+        "st.session_state['self_profile']={'kind':'student'}; "
+        "from class_race_ui import render_class_race; render_class_race()",
+        default_timeout=30,
+    ).run()
+    assert not at.exception
+    assert not any(b.label == "Lập kế hoạch trước giao dịch" for b in at.button)
+    assert any("Phiên đăng nhập chưa sẵn sàng" in w.value for w in at.warning)

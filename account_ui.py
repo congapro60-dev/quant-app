@@ -47,7 +47,9 @@ PAGES = {
 
 SESSION_KEYS = ("self_session", "self_profile", "self_teachers", "self_roster",
                 "self_status", "self_pick", "self_username", "self_login_open",
-                "self_receipt", "self_subs")
+                "self_receipt", "self_subs", "class_race_plan",
+                "class_race_result", "race_grades", "_race_restored",
+                "_race_owner")
 
 
 def config_from_secrets() -> dict:

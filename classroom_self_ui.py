@@ -20,6 +20,12 @@ def _logout():
     for key in ("self_session", "self_profile", "self_teachers", "self_roster",
                 "self_status", "self_pick"):
         st.session_state.pop(key, None)
+    # Race records are namespaced by Firebase UID in localStorage, but these
+    # in-memory values must also be cleared when a browser session switches
+    # account so the previous learner's plan is not rendered before restore.
+    for key in ("class_race_plan", "class_race_result", "race_grades",
+                "_race_restored", "_race_owner"):
+        st.session_state.pop(key, None)
 
 
 def render_self_service(config=None):

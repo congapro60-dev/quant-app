@@ -152,6 +152,23 @@ def test_logout_clears_session_and_browser_marker(monkeypatch):
     assert "self_profile" not in at.session_state
 
 
+def test_logout_clears_race_records_and_owner_marker(monkeypatch):
+    monkeypatch.setattr(store, "forget", lambda: True)
+    at = _run(_bar_script(_member_state()
+                          + "if 'race_seeded' not in st.session_state:\n"
+                          + "    st.session_state.race_seeded = True\n"
+                          + "    st.session_state['class_race_plan'] = {'race_id': 'NHDTB-11'}\n"
+                          + "    st.session_state['class_race_result'] = {'race_id': 'NHDTB-11'}\n"
+                          + "    st.session_state['race_grades'] = {'student': {'tong': 90}}\n"
+                          + "    st.session_state['_race_restored'] = True\n"
+                          + "    st.session_state['_race_owner'] = 'uid-old'\n"))
+    _button(at, "Đăng xuất").click().run()
+    assert not at.exception, [str(e) for e in at.exception]
+    for key in ("class_race_plan", "class_race_result", "race_grades",
+                "_race_restored", "_race_owner"):
+        assert key not in at.session_state
+
+
 def test_forget_button_keeps_session_but_drops_marker(monkeypatch):
     forgotten = []
     monkeypatch.setattr(store, "forget", lambda: forgotten.append(1) or True)

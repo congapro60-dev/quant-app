@@ -24,9 +24,11 @@ _API_RE = re.compile(r"(?i)(?:sk-[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|beare
 PLAN_KEYS = {
     "version", "kind", "race_id", "student_code", "ticker", "thesis",
     "entry_rule", "stop_rule", "exit_rule", "source", "created_at",
+    "planned_entry_price", "planned_at", "planned_quantity", "price_unit",
 }
 RESULT_KEYS = PLAN_KEYS | {
     "entry_price", "exit_price", "quantity", "result_note", "reflection", "finished_at",
+    "actual_entry_at", "actual_exit_at", "data_source",
 }
 
 
@@ -93,6 +95,10 @@ def _validate(payload: Mapping[str, Any], *, result: bool) -> dict[str, Any]:
         "exit_rule": _text(payload["exit_rule"], "điều kiện thoát lệnh"),
         "source": _text(payload["source"], "nguồn tham khảo", required=False),
         "created_at": _timestamp(payload["created_at"], "thời điểm lập kế hoạch"),
+        "planned_entry_price": _number(payload["planned_entry_price"], "giá dự kiến", minimum=0.000001),
+        "planned_at": _timestamp(payload["planned_at"], "thời điểm dự kiến"),
+        "planned_quantity": _number(payload["planned_quantity"], "khối lượng dự kiến", minimum=1, integer=True),
+        "price_unit": _text(payload["price_unit"], "đơn vị giá", 64),
     }
     if result:
         clean.update({
@@ -102,6 +108,9 @@ def _validate(payload: Mapping[str, Any], *, result: bool) -> dict[str, Any]:
             "result_note": _text(payload["result_note"], "kết quả", required=False),
             "reflection": _text(payload["reflection"], "phản tư", required=False),
             "finished_at": _timestamp(payload["finished_at"], "thời điểm kết thúc"),
+            "actual_entry_at": _timestamp(payload["actual_entry_at"], "thời điểm khớp vào mô phỏng"),
+            "actual_exit_at": _timestamp(payload["actual_exit_at"], "thời điểm khớp thoát mô phỏng"),
+            "data_source": _text(payload["data_source"], "nguồn kết quả", 200),
         })
     return clean
 
@@ -111,22 +120,27 @@ def _now() -> str:
 
 
 def build_plan(*, race_id: str, student_code: str, ticker: str, thesis: str,
-               entry_rule: str, stop_rule: str, exit_rule: str, source: str = "") -> dict[str, Any]:
+               entry_rule: str, stop_rule: str, exit_rule: str, source: str,
+               planned_entry_price: float, planned_at: str, planned_quantity: int,
+               price_unit: str = "Nghìn VND/cổ phiếu") -> dict[str, Any]:
     return _validate({
         "version": SCHEMA_VERSION, "kind": "race_plan", "race_id": race_id,
         "student_code": student_code, "ticker": ticker, "thesis": thesis,
         "entry_rule": entry_rule, "stop_rule": stop_rule, "exit_rule": exit_rule,
-        "source": source, "created_at": _now(),
+        "source": source, "created_at": _now(), "planned_entry_price": planned_entry_price,
+        "planned_at": planned_at, "planned_quantity": planned_quantity, "price_unit": price_unit,
     }, result=False)
 
 
 def build_result(plan: Mapping[str, Any], *, entry_price: float, exit_price: float,
-                 quantity: int, result_note: str = "", reflection: str = "") -> dict[str, Any]:
+                 quantity: int, actual_entry_at: str, actual_exit_at: str,
+                 data_source: str, result_note: str = "", reflection: str = "") -> dict[str, Any]:
     clean_plan = _validate(plan, result=False)
     return _validate({**clean_plan, "kind": "race_result", "entry_price": entry_price,
                       "exit_price": exit_price, "quantity": quantity,
                       "result_note": result_note, "reflection": reflection,
-                      "finished_at": _now()}, result=True)
+                      "finished_at": _now(), "actual_entry_at": actual_entry_at,
+                      "actual_exit_at": actual_exit_at, "data_source": data_source}, result=True)
 
 
 def encode(record: Mapping[str, Any]) -> bytes:
@@ -150,10 +164,12 @@ def decode(payload: bytes | str) -> dict[str, Any]:
     return _validate(value, result=value.get("kind") == "race_result" if isinstance(value, dict) else False)
 
 
-def grade(*, reasoning: float, risk_control: float, reflection: float, process: float) -> dict[str, float]:
-    """Score reasoning, risk, reflection and process; profit is never scored."""
-    parts = {"lap_luan": reasoning, "rui_ro": risk_control, "phan_tu": reflection, "quy_trinh": process}
+def grade(*, knowledge: float, reasoning: float, risk_control: float, reflection: float) -> dict[str, float]:
+    """Use the app rubric: knowledge 30%, reasoning 30%, risk/source 25%, reflection 15%."""
+    parts = {"kien_thuc": knowledge, "lap_luan": reasoning,
+             "rui_ro_nguon": risk_control, "nhat_ky": reflection}
     if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 10 for v in parts.values()):
         raise RaceRecordError("Điểm phải nằm trong khoảng 0–10.")
-    total = round(sum(parts.values()) / 4 * 10, 2)
+    weights = {"kien_thuc": 0.30, "lap_luan": 0.30, "rui_ro_nguon": 0.25, "nhat_ky": 0.15}
+    total = round(sum(parts[key] * weights[key] for key in parts) * 10, 2)
     return {**{key: round(float(value), 2) for key, value in parts.items()}, "tong": total}

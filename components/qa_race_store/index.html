@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="utf-8" /><title>Lưu cuộc đua</title>
+<script>
+(function () {
+  "use strict";
+  var KEY_PREFIX = "quantapp.race.v1.", lastPosted = null;
+  function storageKey(owner) {
+    var safe = String(owner || "").replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 128);
+    return safe ? KEY_PREFIX + safe : null;
+  }
+  function send(type, args) {
+    window.parent.postMessage(Object.assign({isStreamlitMessage:true, type:type}, args || {}), "*");
+  }
+  function post(value) {
+    var text = JSON.stringify(value === undefined ? null : value);
+    if (text !== lastPosted) { lastPosted = text; send("streamlit:setComponentValue", {value:value, dataType:"json"}); }
+  }
+  function render(event) {
+    var data = event && event.data;
+    if (!data || data.type !== "streamlit:render") return;
+    var args = data.args || {};
+    var key = storageKey(args.owner);
+    if (!key) { post(null); return; }
+    if (args.mode === "restore") {
+      var parsed = null;
+      try { var raw = localStorage.getItem(key); if (raw) parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+      post(parsed);
+    } else if (args.mode === "save") {
+      try { if (args.payload && typeof args.payload === "object") localStorage.setItem(key, JSON.stringify(args.payload)); } catch (e) {}
+      post(null);
+    }
+    send("streamlit:setFrameHeight", {height:0});
+  }
+  window.addEventListener("message", render);
+  send("streamlit:componentReady", {apiVersion:1});
+})();
+</script></head><body></body>
+</html>
