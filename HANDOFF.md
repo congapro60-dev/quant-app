@@ -83,6 +83,8 @@ C:\Users\ADMIN\.venv\Scripts\python.exe tools\teacher_invites.py create --count 
 
 ## 6. Lịch sử
 
+- **Bật luồng Cuộc đua lớp học 15/12/2026 17:01 (+07).** Đã thêm `[class_race] enabled = true` vào Secrets Streamlit Cloud, giữ nguyên secret cũ. Guest bị chặn đúng yêu cầu; HS/GV đã đăng nhập mới vào được kế hoạch, nút Vietstock, ghi kết quả và luồng phiếu JSON cục bộ.
+
 - **Reboot production 15/12/2026 16:23 (+07), chủ dự án duyệt trong chat.** Commit `2fa0455` (`Khoa du lieu cuoc dua theo tai khoan`) đã push lên `master`; UI production tải thành công và hiển thị cờ an toàn “Cuộc đua lớp học đang ở chế độ chuẩn bị. Chưa mở cho học sinh dùng production.” Feature vẫn tắt mặc định (`class_race.enabled = false`).
 
 Các phiên trước: xem `docs/HANDOFF-ARCHIVE.md` và `git log`.
