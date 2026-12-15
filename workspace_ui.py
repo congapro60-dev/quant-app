@@ -8,6 +8,7 @@ import streamlit as st
 import curriculum as cur
 import curriculum_university as uni
 import learning_modes as lmode
+from class_race_ui import render_class_race
 
 HOME = "tong_quan"
 HOME_LABEL = "Tổng quan"
@@ -322,6 +323,15 @@ def render_overview() -> None:
             st.write(detail)
             st.button(action, key=f"start_{area}", on_click=navigate_to,
                       args=(area, feature), width="stretch", type="primary")
+    with st.container(border=True):
+        st.caption("04 · DỰ ÁN LỚP HỌC")
+        st.subheader("Cuộc đua lớp học")
+        st.write("Lập kế hoạch, mô phỏng trên Vietstock, ghi kết quả và phản tư.")
+        st.button("Mở Cuộc đua lớp học", key="overview_race",
+                  on_click=lambda: st.session_state.update(race_open=True),
+                  width="stretch", type="primary")
+    if st.session_state.get("race_open"):
+        render_class_race()
     st.subheader("Công việc của bạn")
     render_first_journey(lessons, scores)
     progress, market, journal = st.columns(3)
