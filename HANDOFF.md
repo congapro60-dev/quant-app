@@ -83,4 +83,6 @@ C:\Users\ADMIN\.venv\Scripts\python.exe tools\teacher_invites.py create --count 
 
 ## 6. Lịch sử
 
+- **Reboot production 15/12/2026 16:23 (+07), chủ dự án duyệt trong chat.** Commit `2fa0455` (`Khoa du lieu cuoc dua theo tai khoan`) đã push lên `master`; UI production tải thành công và hiển thị cờ an toàn “Cuộc đua lớp học đang ở chế độ chuẩn bị. Chưa mở cho học sinh dùng production.” Feature vẫn tắt mặc định (`class_race.enabled = false`).
+
 Các phiên trước: xem `docs/HANDOFF-ARCHIVE.md` và `git log`.
