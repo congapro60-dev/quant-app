@@ -7,6 +7,7 @@ import streamlit as st
 import class_race as cr
 
 VIETSTOCK_URL = "https://dautruong.vietstock.vn/giao-dich"
+VIETSTOCK_RANKING_URL = "https://dautruong.vietstock.vn/xep-hang"
 
 
 def _enabled() -> bool:
@@ -171,7 +172,10 @@ def render_class_race() -> None:
         return
     st.subheader("Cuộc đua lớp học")
     st.info("Quant App giúp lập luận và phản tư. Vietstock chỉ dùng mô phỏng; không có lệnh tiền thật. Giá nhập theo nghìn VND/cổ phiếu.")
-    st.link_button("Mở Vietstock", VIETSTOCK_URL)
+    c1, c2 = st.columns(2)
+    c1.link_button("Mở Vietstock", VIETSTOCK_URL)
+    c2.link_button("Xem bảng xếp hạng Vietstock", VIETSTOCK_RANKING_URL)
+    st.caption("Bảng xếp hạng là bảng chung của Vietstock, không phải bảng riêng của lớp.")
     plan = st.session_state.get("class_race_plan")
     if not plan:
         _plan_form()

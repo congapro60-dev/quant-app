@@ -23,7 +23,9 @@ def test_class_race_workspace_has_plan_and_vietstock_link():
     ).run()
     assert not at.exception
     assert any(b.label == "Lập kế hoạch trước giao dịch" for b in at.button)
-    assert any("dautruong.vietstock.vn" in (link.url or "") for link in at.get("link_button"))
+    links = {link.label: link.url for link in at.get("link_button")}
+    assert links["Mở Vietstock"] == "https://dautruong.vietstock.vn/giao-dich"
+    assert links["Xem bảng xếp hạng Vietstock"] == "https://dautruong.vietstock.vn/xep-hang"
 
 
 def test_class_race_rejects_profile_without_authenticated_session():
